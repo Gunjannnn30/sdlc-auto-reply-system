@@ -60,7 +60,18 @@ function renderDetail() {
   const ref = document.createElement("div"); ref.className = "detail-ref"; ref.textContent = item.ticket_reference ? `SERVICE REQUEST  ${item.ticket_reference}` : "NO SERVICE REQUEST REFERENCE";
   titleBlock.append(title, ref); top.append(titleBlock, pill(item.route)); panel.append(top);
   const meta = document.createElement("div"); meta.className = "detail-meta";
-  for (const [label, value] of [["Intent", item.intent.replaceAll("_", " ")], ["Risk", item.risk], ["Lookup", item.ticket_lookup], ["Received", formatStamp(item.received)]]) {
+  const chips = [
+    ["Intent", item.intent.replaceAll("_", " ")],
+    ["Risk", item.risk],
+    ["Lookup", item.ticket_lookup],
+    ["Language", item.language || "—"],
+    ["Validation", item.validation || "—"],
+    ["Received", formatStamp(item.received)],
+  ];
+  if (item.order_references?.length) chips.push(["Orders", item.order_references.join(", ")]);
+  if (item.products?.length) chips.push(["Product", item.products.join(", ")]);
+  if (item.personal_data_flags?.length) chips.push(["Redacted", item.personal_data_flags.join(", ")]);
+  for (const [label, value] of chips) {
     const chip = document.createElement("span"); chip.className = "meta-chip";
     const b = document.createElement("b"); b.textContent = `${label}: `; chip.append(b, document.createTextNode(value || "—")); meta.append(chip);
   }

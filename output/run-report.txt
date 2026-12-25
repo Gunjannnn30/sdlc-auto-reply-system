@@ -1,0 +1,34 @@
+KELVIN HOME APPLIANCES | INBOX RUN REPORT
+Messages: 24
+Ticket export: 2026-12-11T07:00:00+05:30
+
+ID | INTENT | RISK | DECISION | REASON
+m01 | visit_date | low | auto_reply | Routine request answered from the matching ticket record.
+m02 | refund | high | hand_off | Refund request needs order and finance data absent from this ticket export.
+m03 | legal | high | hand_off | Legal or regulatory threat requires a human response.
+m04 | visit_date | low | auto_reply | Routine request answered from the matching ticket record.
+m05 | status | low | auto_reply | Routine request answered from the matching ticket record.
+m06 | supplier | high | hand_off | Supplier invoice belongs with accounts payable.
+m07 | visit_date | low | auto_reply | Grouped with the earlier message on this ticket; suppress duplicate send.
+m08 | admin | high | hand_off | Personal data detected (aadhaar); review and handle through the approved private channel.
+m09 | visit_date | low | auto_reply | Routine request answered from the matching ticket record.
+m10 | status | low | auto_reply | Routine request answered from the matching ticket record.
+m11 | safety | high | hand_off | Safety concern requires an immediate human response.
+m12 | visit_date | low | auto_reply | Routine request answered from the matching ticket record.
+m13 | cancellation | medium | review | Record found, but this request changes or creates a service action; agent approval required.
+m14 | status | medium | review | Ticket number is incomplete and could refer to more than one record; ask the customer to confirm it.
+m15 | visit_date | low | auto_reply | Grouped with the earlier message on this ticket; suppress duplicate send.
+m16 | sales | high | hand_off | Partnership or sales inquiry belongs with the sales team.
+m17 | visit_date | low | auto_reply | Routine request answered from the matching ticket record.
+m18 | refund | high | hand_off | Refund request needs order and finance data absent from this ticket export.
+m19 | status | low | auto_reply | Routine request answered from the matching ticket record.
+m20 | complaint | high | hand_off | Technician complaint needs a human review.
+m21 | visit_date | medium | hand_off | Ticket reference is missing from the export.
+m22 | visit_date | low | auto_reply | Grouped with the earlier message on this ticket; suppress duplicate send.
+m23 | new_booking | medium | review | New installation booking needs an agent to confirm the required details and available appointment options.
+m24 | visit_date | low | auto_reply | Routine request answered from the matching ticket record.
+
+ROUTE TOTALS
+auto_reply: 12
+hand_off: 9
+review: 3
