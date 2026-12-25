@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1720">
+  <meta name="description" content="A review workbench for safe, record-grounded support replies.">
+  <title>Kelvin Support · Reply Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Application navigation">
+      <a class="brand" href="./" aria-label="Kelvin Support home">
+        <span class="brand-mark">K</span><span>kelvin<span class="brand-light">support</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" type="button"><span class="nav-icon">▤</span> Inbox <span class="nav-count" id="nav-total">24</span></button>
+      <div class="side-label side-gap">POLICY</div>
+      <div class="policy-card"><span class="policy-check">✓</span><div><strong>Human first</strong><p>Unclear or sensitive cases stay with your team.</p></div></div>
+      <div class="sidebar-foot"><span class="status-dot"></span> Local review mode <span class="lock">⌑</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">CUSTOMER OPERATIONS <span>/</span> INBOX</div><h1>Reply workbench</h1></div>
+        <div class="top-meta"><span class="sample-tag"><i></i> SAMPLE DATA</span><span class="avatar">KH</span></div>
+      </header>
+
+      <section class="intro-row">
+        <p>Every message gets a traceable decision. Drafts stay reviewable; risky cases go to a person.</p>
+        <div class="export-time"><span class="clock-icon">◷</span><span>Ticket snapshot <strong id="snapshot-time">Loading…</strong></span></div>
+      </section>
+
+      <section class="metrics" aria-label="Inbox summary">
+        <article class="metric"><div class="metric-head"><span>Messages reviewed</span><span class="metric-symbol neutral">↗</span></div><strong id="metric-total">—</strong><small>One decision per message</small></article>
+        <article class="metric"><div class="metric-head"><span>Reply decisions</span><span class="metric-symbol green">✓</span></div><strong id="metric-auto">—</strong><small>Record-backed; duplicate sends suppressed</small></article>
+        <article class="metric"><div class="metric-head"><span>Agent review</span><span class="metric-symbol amber">◎</span></div><strong id="metric-review">—</strong><small>Drafts needing approval</small></article>
+        <article class="metric"><div class="metric-head"><span>Human hand-offs</span><span class="metric-symbol red">↗</span></div><strong id="metric-handoff">—</strong><small>With a reason for the team</small></article>
+      </section>
+
+      <section class="workspace" aria-label="Message decisions">
+        <div class="queue-panel">
+          <div class="queue-heading"><div><h2>Inbox decisions</h2><span id="visible-count">Loading messages…</span></div><div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search messages" aria-label="Search messages"></div></div>
+          <div class="filters" role="group" aria-label="Filter by decision">
+            <button class="filter active" data-filter="all" type="button">All <span id="count-all">24</span></button>
+            <button class="filter" data-filter="auto_reply" type="button">Reply <span id="count-auto">12</span></button>
+            <button class="filter" data-filter="review" type="button">Review <span id="count-review">3</span></button>
+            <button class="filter" data-filter="hand_off" type="button">Hand-off <span id="count-handoff">9</span></button>
+          </div>
+          <div class="message-list" id="message-list" aria-live="polite"><div class="loading">Loading the decision file…</div></div>
+        </div>
+        <section class="detail-panel" id="detail-panel" aria-label="Selected message decision"><div class="empty-state">Choose a message to inspect its decision.</div></section>
+      </section>
+      <footer class="page-foot"><span><span class="status-dot"></span> Draft-only pilot · Nothing is sent from this page</span><span>Rules first <b>·</b> Facts from ticket records</span></footer>
+    </main>
+  </div>
+</body>
+</html>
