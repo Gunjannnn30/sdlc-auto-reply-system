@@ -4,60 +4,281 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1720">
-  <meta name="description" content="A review workbench for safe, record-grounded support replies.">
-  <title>Kelvin Support · Reply Workbench</title>
+  <meta name="description" content="Production-ready operations workbench for safe, deterministic, record-grounded customer support reply triage.">
+  <title>Kelvin Support · Operations Reply Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+
   <div class="shell">
-    <aside class="sidebar" aria-label="Application navigation">
+    <aside class="sidebar" aria-label="Workspace navigation">
       <a class="brand" href="./" aria-label="Kelvin Support home">
-        <span class="brand-mark">K</span><span>kelvin<span class="brand-light">support</span></span>
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-name">kelvin<span class="brand-light">support</span></span>
       </a>
+
       <div class="side-label">WORKSPACE</div>
-      <button class="nav-item active" type="button"><span class="nav-icon">▤</span> Inbox <span class="nav-count" id="nav-total">24</span></button>
-      <div class="side-label side-gap">POLICY</div>
-      <div class="policy-card"><span class="policy-check">✓</span><div><strong>Human first</strong><p>Unclear or sensitive cases stay with your team.</p></div></div>
-      <div class="sidebar-foot"><span class="status-dot"></span> Local review mode <span class="lock">⌑</span></div>
+      <nav class="side-nav" aria-label="Primary views">
+        <button class="nav-item active" data-view="inbox" type="button" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>Inbox Queue</span>
+          <span class="nav-count" id="nav-total">—</span>
+        </button>
+        <button class="nav-item" data-view="threads" type="button">
+          <span class="nav-icon" aria-hidden="true">⇄</span>
+          <span>Threads</span>
+          <span class="nav-count" id="nav-threads">—</span>
+        </button>
+        <button class="nav-item" data-view="analytics" type="button">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span>Analytics &amp; Policy</span>
+        </button>
+        <button class="nav-item" data-view="report" type="button">
+          <span class="nav-icon" aria-hidden="true">≡</span>
+          <span>Report &amp; Exports</span>
+        </button>
+      </nav>
+
+      <div class="side-label side-gap">SAFEGUARDS</div>
+      <div class="policy-card">
+        <span class="policy-check" aria-hidden="true">✓</span>
+        <div>
+          <strong>Human-first triage</strong>
+          <p>Safety, legal, PII, refunds, and missing records never auto-reply.</p>
+        </div>
+      </div>
+
+      <div class="policy-card policy-card-subtle">
+        <span class="policy-check muted" aria-hidden="true">∅</span>
+        <div>
+          <strong>Zero LLM leakage</strong>
+          <p>100% deterministic Python stdlib engine. No keys or external calls.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Draft-only pilot</span>
+        <button class="kbd-hint" id="open-shortcuts" type="button" title="Keyboard shortcuts">?</button>
+      </div>
     </aside>
 
-    <main class="main">
+    <main class="main" id="main-content" tabindex="-1">
       <header class="topbar">
-        <div><div class="eyebrow">CUSTOMER OPERATIONS <span>/</span> INBOX</div><h1>Reply workbench</h1></div>
-        <div class="top-meta"><span class="sample-tag"><i></i> SAMPLE DATA</span><span class="avatar">KH</span></div>
+        <div class="topbar-left">
+          <div class="eyebrow">CUSTOMER OPERATIONS <span>/</span> <span id="breadcrumb-view">INBOX QUEUE</span></div>
+          <h1 id="page-title">Reply workbench</h1>
+        </div>
+        <div class="top-actions">
+          <span class="sample-tag" title="Invented client data; no live email is sent"><i aria-hidden="true"></i> SAMPLE DATA · DRAFT ONLY</span>
+          <button class="btn-ghost" id="btn-export-csv" type="button">Export CSV</button>
+          <span class="avatar" aria-label="Kelvin Home Appliances">KH</span>
+        </div>
       </header>
 
+      <div class="mobile-tabs" role="tablist" aria-label="Mobile view switcher">
+        <button class="mobile-tab active" data-view="inbox" type="button" role="tab" aria-selected="true">Inbox</button>
+        <button class="mobile-tab" data-view="threads" type="button" role="tab" aria-selected="false">Threads</button>
+        <button class="mobile-tab" data-view="analytics" type="button" role="tab" aria-selected="false">Analytics</button>
+        <button class="mobile-tab" data-view="report" type="button" role="tab" aria-selected="false">Report</button>
+      </div>
+
       <section class="intro-row">
-        <p>Every message gets a traceable decision. Drafts stay reviewable; risky cases go to a person.</p>
-        <div class="export-time"><span class="clock-icon">◷</span><span>Ticket snapshot <strong id="snapshot-time">Loading…</strong></span></div>
-      </section>
-
-      <section class="metrics" aria-label="Inbox summary">
-        <article class="metric"><div class="metric-head"><span>Messages reviewed</span><span class="metric-symbol neutral">↗</span></div><strong id="metric-total">—</strong><small>One decision per message</small></article>
-        <article class="metric"><div class="metric-head"><span>Reply decisions</span><span class="metric-symbol green">✓</span></div><strong id="metric-auto">—</strong><small>Record-backed; duplicate sends suppressed</small></article>
-        <article class="metric"><div class="metric-head"><span>Agent review</span><span class="metric-symbol amber">◎</span></div><strong id="metric-review">—</strong><small>Drafts needing approval</small></article>
-        <article class="metric"><div class="metric-head"><span>Human hand-offs</span><span class="metric-symbol red">↗</span></div><strong id="metric-handoff">—</strong><small>With a reason for the team</small></article>
-      </section>
-
-      <section class="workspace" aria-label="Message decisions">
-        <div class="queue-panel">
-          <div class="queue-heading"><div><h2>Inbox decisions</h2><span id="visible-count">Loading messages…</span></div><div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search messages" aria-label="Search messages"></div></div>
-          <div class="filters" role="group" aria-label="Filter by decision">
-            <button class="filter active" data-filter="all" type="button">All <span id="count-all">24</span></button>
-            <button class="filter" data-filter="auto_reply" type="button">Reply <span id="count-auto">12</span></button>
-            <button class="filter" data-filter="review" type="button">Review <span id="count-review">3</span></button>
-            <button class="filter" data-filter="hand_off" type="button">Hand-off <span id="count-handoff">9</span></button>
+        <p id="page-subtitle">Traceable decisions grounded in the ticket export. Routine replies suppress duplicates; risky cases route to a person.</p>
+        <div class="export-time">
+          <span class="clock-icon" aria-hidden="true">◷</span>
+          <div>
+            <span>Ticket snapshot</span>
+            <strong id="snapshot-time">Loading…</strong>
           </div>
-          <div class="message-list" id="message-list" aria-live="polite"><div class="loading">Loading the decision file…</div></div>
         </div>
-        <section class="detail-panel" id="detail-panel" aria-label="Selected message decision"><div class="empty-state">Choose a message to inspect its decision.</div></section>
       </section>
-      <footer class="page-foot"><span><span class="status-dot"></span> Draft-only pilot · Nothing is sent from this page</span><span>Rules first <b>·</b> Facts from ticket records</span></footer>
+
+      <section class="metrics" aria-label="Inbox summary metrics">
+        <article class="metric">
+          <div class="metric-head"><span>Messages reviewed</span><span class="metric-symbol neutral" aria-hidden="true">∑</span></div>
+          <strong id="metric-total">—</strong>
+          <small>1 decision row per email</small>
+        </article>
+        <article class="metric metric-teal">
+          <div class="metric-head"><span>Auto-reply ready</span><span class="metric-symbol green" aria-hidden="true">✓</span></div>
+          <strong id="metric-auto">—</strong>
+          <small id="metric-auto-sub">Unique sends &amp; suppressed</small>
+        </article>
+        <article class="metric metric-amber">
+          <div class="metric-head"><span>Agent review</span><span class="metric-symbol amber" aria-hidden="true">◎</span></div>
+          <strong id="metric-review">—</strong>
+          <small>Drafts awaiting approval</small>
+        </article>
+        <article class="metric metric-red">
+          <div class="metric-head"><span>Human hand-offs</span><span class="metric-symbol red" aria-hidden="true">↗</span></div>
+          <strong id="metric-handoff">—</strong>
+          <small id="metric-handoff-sub">Actionable team routing</small>
+        </article>
+      </section>
+
+      <!-- Global error surface -->
+      <div class="error-banner" id="error-banner" role="alert" hidden>
+        <div>
+          <strong>Unable to load decision data</strong>
+          <p id="error-message"></p>
+        </div>
+        <button class="btn-secondary" id="btn-retry" type="button">Retry</button>
+      </div>
+
+      <!-- VIEW 1: INBOX QUEUE -->
+      <section class="view-pane active" id="view-inbox" aria-label="Inbox decision queue">
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filter by route decision">
+            <button class="filter active" data-filter="all" type="button">All <span id="count-all">0</span></button>
+            <button class="filter" data-filter="auto_reply" type="button">Reply <span id="count-auto">0</span></button>
+            <button class="filter" data-filter="review" type="button">Review <span id="count-review">0</span></button>
+            <button class="filter" data-filter="hand_off" type="button">Hand-off <span id="count-handoff">0</span></button>
+          </div>
+
+          <div class="toolbar-controls">
+            <label class="select-wrap" aria-label="Filter by intent">
+              <select id="filter-intent">
+                <option value="all">All intents</option>
+              </select>
+            </label>
+            <label class="select-wrap" aria-label="Filter by risk">
+              <select id="filter-risk">
+                <option value="all">All risk</option>
+                <option value="high">High risk</option>
+                <option value="medium">Medium risk</option>
+                <option value="low">Low risk</option>
+              </select>
+            </label>
+            <label class="select-wrap" aria-label="Filter by language">
+              <select id="filter-language">
+                <option value="all">All languages</option>
+                <option value="english">English</option>
+                <option value="hinglish">Hinglish</option>
+              </select>
+            </label>
+            <label class="select-wrap" aria-label="Filter by lookup">
+              <select id="filter-lookup">
+                <option value="all">All lookups</option>
+                <option value="found">Found</option>
+                <option value="ambiguous">Ambiguous</option>
+                <option value="missing">Missing</option>
+              </select>
+            </label>
+            <label class="select-wrap" aria-label="Sort messages">
+              <select id="sort-by">
+                <option value="id_asc">Sort: ID (m01→m24)</option>
+                <option value="received_desc">Sort: Newest first</option>
+                <option value="received_asc">Sort: Oldest first</option>
+                <option value="risk_desc">Sort: Risk (high→low)</option>
+              </select>
+            </label>
+            <button class="btn-link" id="btn-reset-filters" type="button" hidden>Reset</button>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <div class="queue-panel">
+            <div class="queue-heading">
+              <div>
+                <h2>Inbox decisions</h2>
+                <span id="visible-count">Loading messages…</span>
+              </div>
+              <div class="search-wrap">
+                <span aria-hidden="true">⌕</span>
+                <input id="search" type="search" placeholder="Search ticket, intent, draft… (/)" aria-label="Search messages">
+                <button class="search-clear" id="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+              </div>
+            </div>
+            <div class="message-list" id="message-list" role="listbox" aria-label="Messages" aria-live="polite">
+              <div class="skeleton-list" aria-hidden="true">
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="detail-panel" id="detail-panel" aria-label="Selected message decision" aria-live="polite">
+            <div class="empty-state">Choose a message to inspect its decision, traceability, and safety checks.</div>
+          </section>
+        </div>
+      </section>
+
+      <!-- VIEW 2: THREADS -->
+      <section class="view-pane" id="view-threads" aria-label="Grouped ticket threads" hidden>
+        <div class="pane-head">
+          <div>
+            <h2>Ticket threads &amp; deduplication</h2>
+            <p>Follow-ups referencing the same ticket share one composed answer and suppress duplicate sends.</p>
+          </div>
+          <label class="toggle-chip">
+            <input id="threads-multi-only" type="checkbox">
+            <span>Multi-message threads only</span>
+          </label>
+        </div>
+        <div class="thread-grid" id="thread-grid"></div>
+      </section>
+
+      <!-- VIEW 3: ANALYTICS & POLICY -->
+      <section class="view-pane" id="view-analytics" aria-label="Analytics and guardrail policy" hidden>
+        <div class="pane-head">
+          <div>
+            <h2>Analytics &amp; guardrail summary</h2>
+            <p>Live distribution computed directly from <code>output/decisions.json</code>.</p>
+          </div>
+        </div>
+        <div class="analytics-kpis" id="analytics-kpis"></div>
+        <div class="analytics-grid" id="analytics-grid"></div>
+      </section>
+
+      <!-- VIEW 4: REPORT & EXPORTS -->
+      <section class="view-pane" id="view-report" aria-label="Run report and exports" hidden>
+        <div class="pane-head">
+          <div>
+            <h2>Run report &amp; audit exports</h2>
+            <p>Exact plain-text report and structured downloads generated by the offline Python pilot.</p>
+          </div>
+          <div class="export-actions">
+            <button class="btn-secondary" id="btn-copy-report" type="button">Copy report</button>
+            <button class="btn-secondary" id="btn-download-report" type="button">Download .txt</button>
+            <button class="btn-secondary" id="btn-download-json" type="button">Download .json</button>
+            <button class="btn-primary" id="btn-download-csv" type="button">Download .csv</button>
+          </div>
+        </div>
+        <pre class="report-pre" id="report-content">Loading run report…</pre>
+      </section>
+
+      <footer class="page-foot">
+        <span><span class="status-dot" aria-hidden="true"></span> Draft-only pilot · Nothing is sent or mutated from this workbench</span>
+        <span>Deterministic stdlib rules <b>·</b> Press <kbd>?</kbd> for shortcuts</span>
+      </footer>
     </main>
   </div>
+
+  <!-- Keyboard shortcuts dialog -->
+  <div class="modal-backdrop" id="shortcuts-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <button class="modal-close" id="close-shortcuts" type="button" aria-label="Close dialog">×</button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Next / previous message</span><span><kbd>j</kbd> / <kbd>k</kbd> or <kbd>↓</kbd> / <kbd>↑</kbd></span></div>
+        <div class="shortcut-row"><span>Focus search</span><span><kbd>/</kbd></span></div>
+        <div class="shortcut-row"><span>Copy current draft</span><span><kbd>c</kbd></span></div>
+        <div class="shortcut-row"><span>Open / close shortcuts</span><span><kbd>?</kbd> or <kbd>Esc</kbd></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

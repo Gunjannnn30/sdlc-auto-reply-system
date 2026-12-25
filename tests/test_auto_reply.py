@@ -36,6 +36,25 @@ class SafetyAndLookupTests(unittest.TestCase):
             ["KMW-25", "microwave"],
         )
 
+    def test_timestamp_normalization_to_ist(self):
+        self.assertEqual(auto_reply.normalize_timestamp("2026-12-11T01:30:00Z"), "2026-12-11T07:00:00+05:30")
+        self.assertEqual(auto_reply.normalize_timestamp("2026-12-11T07:00:00+05:30"), "2026-12-11T07:00:00+05:30")
+        self.assertEqual(auto_reply.normalize_timestamp("2026-12-11T07:00:00"), "2026-12-11T07:00:00+05:30")
+
+    def test_sender_field_exists_and_stays_empty_when_missing(self):
+        decisions = auto_reply.decide([{"id": "m01", "body": "Status of SR-40112?"}], self.tickets, "2026-12-11T07:00:00+05:30")
+        self.assertIn("sender", decisions[0])
+        self.assertEqual(decisions[0]["sender"], "")
+
+    def test_reply_signoff_includes_way_to_reply(self):
+        msgs = [
+            {"id": "m01", "body": "Status of SR-40112?"},
+            {"id": "m24", "body": "Mera ticket sr 40133 kab hoga please batao"},
+        ]
+        decisions = auto_reply.decide(msgs, self.tickets, "2026-12-11T07:00:00+05:30")
+        self.assertIn("reply", decisions[0]["reply_text"].lower())
+        self.assertIn("reply karein", decisions[1]["reply_text"].lower())
+
     def test_personal_data_is_redacted_before_decisions_are_written(self):
         messages = [
             {
@@ -108,7 +127,7 @@ class SafetyAndLookupTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 auto_reply.load_input(source)
 
-    def test_one_command_outputs_are_byte_deterministic(self):
+    def test_one_command_outputs_are_byte_deterministic_and_include_summary(self):
         payload = {
             "ticket_export_time": "2026-12-11T07:00:00+05:30",
             "messages": [{"id": "m01", "body": "Status of SR-40112?"}],
@@ -122,6 +141,9 @@ class SafetyAndLookupTests(unittest.TestCase):
             auto_reply.run(source, root / "b.json", root / "b.txt")
             self.assertEqual((root / "a.json").read_bytes(), (root / "b.json").read_bytes())
             self.assertEqual((root / "a.txt").read_bytes(), (root / "b.txt").read_bytes())
+            parsed = json.loads((root / "a.json").read_text(encoding="utf-8"))
+            self.assertEqual(parsed["summary"]["total_messages"], 1)
+            self.assertEqual(parsed["summary"]["unique_auto_sends"], 1)
 
 
 @unittest.skipUnless(SAMPLE_INBOX_PATH.exists(), "data/client-inbox.json is gitignored and not present in checkout")
@@ -137,6 +159,7 @@ class SampleInboxIntegrationTests(unittest.TestCase):
         counts = Counter(d["route"] for d in self.decisions)
         self.assertEqual(counts, Counter({"auto_reply": 12, "review": 3, "hand_off": 9}))
         self.assertTrue(all(d["validation"] == "passed" for d in self.decisions))
+        self.assertTrue(all("sender" in d and d["sender"] == "" for d in self.decisions))
 
     def test_sr40112_thread_produces_one_answer(self):
         thread_rows = [self.by_id["m01"], self.by_id["m07"], self.by_id["m15"]]

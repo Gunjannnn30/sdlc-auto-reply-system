@@ -7,9 +7,11 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+IST = timezone(timedelta(hours=5, minutes=30))
 DEFAULT_EXPORT_TIME = "2026-12-11T07:00:00+05:30"
 MAX_REPLY_LENGTH = 500
 
@@ -33,7 +35,7 @@ PRODUCT_RE = re.compile(
 # Language detection markers for Roman-script Hindi + English (Hinglish).
 HINGLISH_MARKERS = re.compile(
     r"\b(ka|ki|ke|hai|hain|ho|hoga|nahi|nahin|kab|abhi|kal|mera|meri|aap|aayega|"
-    r"batao|bhej|kiya|kar|raha|rahe|rha|bhaiya|namaste|dhanyavaad|mein|par|se)\b",
+    r"batao|bhej|kiya|kar|raha|rahe|rha|bhaiya|namaste|dhanyavaad|mein|par|se|kisi|aur|liye|karein)\b",
     re.I,
 )
 
@@ -75,6 +77,21 @@ def _records(data: dict[str, Any], *keys: str) -> list[dict[str, Any]]:
     raise ValueError(f"Expected a list or object for {keys[0]}")
 
 
+def normalize_timestamp(value: str) -> str:
+    """Normalize ISO-8601 timestamps to IST (+05:30) deterministically."""
+    text = str(value).strip()
+    if not text:
+        return ""
+    candidate = text[:-1] + "+00:00" if text.endswith("Z") else text
+    try:
+        dt = datetime.fromisoformat(candidate)
+    except ValueError:
+        return text
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=IST)
+    return dt.astimezone(IST).isoformat(timespec="seconds")
+
+
 def load_input(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], str]:
     """Load inbox messages, ticket export rows, and export timestamp; fail loudly on bad shape."""
     try:
@@ -95,8 +112,8 @@ def load_input(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], 
         nested_export_time = ""
     if not messages:
         raise ValueError("Input contains no messages")
-    export_time = str(
-        _first(raw, "ticket_export_time", "export_time", default=nested_export_time or DEFAULT_EXPORT_TIME)
+    export_time = normalize_timestamp(
+        str(_first(raw, "ticket_export_time", "export_time", default=nested_export_time or DEFAULT_EXPORT_TIME))
     )
     return messages, tickets, export_time
 
@@ -235,12 +252,14 @@ def _compose_routine_reply(ref: str, ticket: dict[str, Any], language: str, expo
                 f"Namaste, {ref} ke record mein visit {visit}, {slot} ke liye scheduled hai. "
                 f"Yeh record {export_time} par export hua tha. "
                 f"Field service team latest update confirm karegi. "
+                f"Kisi aur help ke liye is email ka reply karein. "
                 f"Dhanyavaad, Kelvin Home Appliances Support."
             )
         return (
             f"Namaste, {ref} ke record mein status ‘{status}’ dikh raha hai. "
             f"Yeh record {export_time} par export hua tha. "
             f"Field service team latest update confirm karegi. "
+            f"Kisi aur help ke liye is email ka reply karein. "
             f"Dhanyavaad, Kelvin Home Appliances Support."
         )
     if visit and slot:
@@ -248,12 +267,14 @@ def _compose_routine_reply(ref: str, ticket: dict[str, Any], language: str, expo
             f"Hello, the record for {ref} shows a visit scheduled for {visit}, {slot}. "
             f"This record was exported at {export_time}. "
             f"Our field service team can confirm the latest update. "
+            f"Reply to this email if you need any further help. "
             f"Regards, Kelvin Home Appliances Support."
         )
     return (
         f"Hello, the record for {ref} shows the status ‘{status}’. "
         f"This record was exported at {export_time}. "
         f"Our field service team can confirm the latest update. "
+        f"Reply to this email if you need any further help. "
         f"Regards, Kelvin Home Appliances Support."
     )
 
@@ -265,12 +286,14 @@ def _compose_cancellation_draft(ref: str, ticket: dict[str, Any], language: str,
         return (
             f"Namaste, {ref} ke record mein abhi {detail} (export: {export_time}). "
             f"Abhi cancellation process nahi hua hai; hamari team aapka request review karke update karegi. "
+            f"Kisi aur help ke liye is email ka reply karein. "
             f"Dhanyavaad, Kelvin Home Appliances Support."
         )
     detail = f"a visit scheduled for {visit}, {slot}" if visit and slot else f"the status ‘{status}’"
     return (
         f"Hello, the record for {ref} currently shows {detail} (exported at {export_time}). "
         f"Your cancellation has not been processed yet; our team will review the request and confirm the next step. "
+        f"Reply to this email if you need any further help. "
         f"Regards, Kelvin Home Appliances Support."
     )
 
@@ -282,11 +305,13 @@ def _compose_booking_draft(products: list[str], language: str) -> str:
         return (
             f"Namaste,{item} installation request ke liye contact karne ka dhanyavaad. "
             f"Ek agent request review karega aur visit arrange karne ke liye zaroori details confirm karega. "
+            f"Kisi aur help ke liye is email ka reply karein. "
             f"Dhanyavaad, Kelvin Home Appliances Support."
         )
     return (
         f"Hello, thanks for contacting us about installation{product_text}. "
         f"An agent will review the request and confirm the details needed to arrange a visit. "
+        f"Reply to this email if you have preferred dates or details to share. "
         f"Regards, Kelvin Home Appliances Support."
     )
 
@@ -295,12 +320,12 @@ def _compose_ambiguous_ticket_draft(language: str) -> str:
     if language == "hinglish":
         return (
             "Namaste, hum aapke message ka ticket reference ek service record se match nahi kar sake. "
-            "Kripya poora service request number confirm karein taaki hamari team sahi case check kar sake. "
+            "Kripya is email ka reply karke poora service request number confirm karein taaki hamari team sahi case check kar sake. "
             "Dhanyavaad, Kelvin Home Appliances Support."
         )
     return (
         "Hello, we could not match the ticket reference in your message to one service record. "
-        "Could you confirm the complete service request number so our team can check the right case? "
+        "Please reply to this email with the complete service request number so our team can check the right case. "
         "Regards, Kelvin Home Appliances Support."
     )
 
@@ -337,19 +362,22 @@ def validate_draft(
 
 
 def decide(messages: list[dict[str, Any]], tickets: list[dict[str, Any]], export_time: str) -> list[dict[str, Any]]:
-    """Run the full deterministic pipeline: redact -> extract -> classify -> lookup -> guardrails -> validate -> route."""
+    """Run the full deterministic pipeline: redact -> normalize -> extract -> classify -> lookup -> guardrails -> validate -> route."""
+    norm_export_time = normalize_timestamp(export_time)
     clean: list[dict[str, Any]] = []
     for idx, message in enumerate(messages, 1):
         mid = str(_first(message, "id", "message_id", "email_id", default=f"m{idx:02d}"))
+        raw_sender = str(_first(message, "sender", "from", "sender_email", default=""))
         raw_subject = str(_first(message, "subject", default=""))
         raw_body = str(_first(message, "body", "text", "message", default=""))
-        raw_combined = f"{raw_subject} {raw_body}".strip()
+        raw_combined = f"{raw_sender} {raw_subject} {raw_body}".strip()
         personal_data_flags = find_personal_data_flags(raw_combined)
 
         # Redact immediately before extraction, classification, logging, or output generation.
+        sender = redact(raw_sender).strip()
         subject = redact(raw_subject)
         body = redact(raw_body)
-        received = str(_first(message, "received", "timestamp", "date", default=""))
+        received = normalize_timestamp(str(_first(message, "received", "timestamp", "date", default="")))
         full = f"{subject} {body}".strip()
 
         ticket_refs = extract_ticket_refs(full)
@@ -362,6 +390,7 @@ def decide(messages: list[dict[str, Any]], tickets: list[dict[str, Any]], export
         clean.append(
             {
                 "id": mid,
+                "sender": sender,
                 "received": received,
                 "subject": subject,
                 "body": body,
@@ -432,7 +461,7 @@ def decide(messages: list[dict[str, Any]], tickets: list[dict[str, Any]], export
             reason = "Record found, but this request changes or creates a service action; agent approval required."
             requires_export_time = True
             if m["intent"] == "cancellation":
-                reply = _compose_cancellation_draft(ref, ticket, m["language"], export_time)
+                reply = _compose_cancellation_draft(ref, ticket, m["language"], norm_export_time)
             else:
                 reply = _compose_booking_draft(m["products"], m["language"])
                 requires_export_time = False
@@ -446,7 +475,7 @@ def decide(messages: list[dict[str, Any]], tickets: list[dict[str, Any]], export
                 reason = "Grouped with the earlier message on this ticket; suppress duplicate send."
                 reply = thread_replies[ref]
             else:
-                reply = _compose_routine_reply(ref, ticket, m["language"], export_time)
+                reply = _compose_routine_reply(ref, ticket, m["language"], norm_export_time)
                 thread_replies[ref] = reply
 
         # Validate every generated draft against the record and safety rules. Fail safe to hand_off.
@@ -455,7 +484,7 @@ def decide(messages: list[dict[str, Any]], tickets: list[dict[str, Any]], export
             reply,
             allowed_refs=allowed_refs,
             expected_language=m["language"],
-            export_time=export_time,
+            export_time=norm_export_time,
             requires_export_time=requires_export_time,
         )
         if not validation_ok:
@@ -474,6 +503,7 @@ def decide(messages: list[dict[str, Any]], tickets: list[dict[str, Any]], export
         decisions.append(
             {
                 "message_id": m["id"],
+                "sender": m["sender"],
                 "received": m["received"],
                 "thread": m["thread"],
                 "language": m["language"],
@@ -491,23 +521,50 @@ def decide(messages: list[dict[str, Any]], tickets: list[dict[str, Any]], export
                 "validation": "passed" if validation_ok else "failed",
                 "reply_text": reply,
                 "source_ticket": _ticket_id(ticket) if ticket else None,
-                "ticket_export_time": export_time if ticket else None,
+                "ticket_export_time": norm_export_time if ticket else None,
             }
         )
     return decisions
 
 
+def build_summary(decisions: list[dict[str, Any]], export_time: str) -> dict[str, Any]:
+    """Build deterministic aggregate metrics from decision rows."""
+    route_counts = dict(sorted(Counter(d["route"] for d in decisions).items()))
+    intent_counts = dict(sorted(Counter(d["intent"] for d in decisions).items()))
+    language_counts = dict(sorted(Counter(d["language"] for d in decisions).items()))
+    risk_counts = dict(sorted(Counter(d["risk"] for d in decisions).items()))
+    return {
+        "total_messages": len(decisions),
+        "ticket_export_time": export_time,
+        "route_counts": route_counts,
+        "intent_counts": intent_counts,
+        "language_counts": language_counts,
+        "risk_counts": risk_counts,
+        "unique_auto_sends": sum(1 for d in decisions if d["send_action"] == "send_once"),
+        "suppressed_duplicates": sum(1 for d in decisions if d["send_action"] == "suppress_duplicate"),
+        "pii_redacted_messages": sum(1 for d in decisions if d["personal_data_flags"]),
+        "validation_passed": sum(1 for d in decisions if d["validation"] == "passed"),
+        "validation_failed": sum(1 for d in decisions if d["validation"] == "failed"),
+    }
+
+
 def run(input_path: Path, output_path: Path, report_path: Path) -> list[dict[str, Any]]:
     messages, tickets, export_time = load_input(input_path)
     decisions = decide(messages, tickets, export_time)
+    summary = build_summary(decisions, export_time)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps({"messages": decisions}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output_path.write_text(
+        json.dumps({"summary": summary, "messages": decisions}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     counts = Counter(d["route"] for d in decisions)
     lines = [
         "KELVIN HOME APPLIANCES | INBOX RUN REPORT",
         f"Messages: {len(decisions)}",
         f"Ticket export: {export_time}",
+        f"Unique auto-sends: {summary['unique_auto_sends']} (suppressed duplicates: {summary['suppressed_duplicates']})",
+        f"PII redacted messages: {summary['pii_redacted_messages']}",
         "",
         "ID | INTENT | RISK | DECISION | REASON",
     ]

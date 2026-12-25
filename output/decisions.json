@@ -1,7 +1,44 @@
 {
+  "summary": {
+    "total_messages": 24,
+    "ticket_export_time": "2026-12-11T07:00:00+05:30",
+    "route_counts": {
+      "auto_reply": 12,
+      "hand_off": 9,
+      "review": 3
+    },
+    "intent_counts": {
+      "admin": 1,
+      "cancellation": 1,
+      "complaint": 1,
+      "legal": 1,
+      "new_booking": 1,
+      "refund": 2,
+      "safety": 1,
+      "sales": 1,
+      "status": 4,
+      "supplier": 1,
+      "visit_date": 10
+    },
+    "language_counts": {
+      "english": 22,
+      "hinglish": 2
+    },
+    "risk_counts": {
+      "high": 8,
+      "low": 12,
+      "medium": 4
+    },
+    "unique_auto_sends": 9,
+    "suppressed_duplicates": 3,
+    "pii_redacted_messages": 2,
+    "validation_passed": 24,
+    "validation_failed": 0
+  },
   "messages": [
     {
       "message_id": "m01",
+      "sender": "",
       "received": "2026-12-11T08:02:00+05:30",
       "thread": "SR-40112",
       "language": "english",
@@ -21,12 +58,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40112 shows a visit scheduled for 2026-12-11, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40112 shows a visit scheduled for 2026-12-11, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40112",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m02",
+      "sender": "",
       "received": "2026-12-11T08:15:00+05:30",
       "thread": "m02",
       "language": "english",
@@ -52,6 +90,7 @@
     },
     {
       "message_id": "m03",
+      "sender": "",
       "received": "2026-12-11T08:31:00+05:30",
       "thread": "SR-39877",
       "language": "english",
@@ -79,6 +118,7 @@
     },
     {
       "message_id": "m04",
+      "sender": "",
       "received": "2026-12-11T08:47:00+05:30",
       "thread": "SR-40130",
       "language": "hinglish",
@@ -98,12 +138,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Namaste, SR-40130 ke record mein status ‘unassigned’ dikh raha hai. Yeh record 2026-12-11T07:00:00+05:30 par export hua tha. Field service team latest update confirm karegi. Dhanyavaad, Kelvin Home Appliances Support.",
+      "reply_text": "Namaste, SR-40130 ke record mein status ‘unassigned’ dikh raha hai. Yeh record 2026-12-11T07:00:00+05:30 par export hua tha. Field service team latest update confirm karegi. Kisi aur help ke liye is email ka reply karein. Dhanyavaad, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40130",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m05",
+      "sender": "",
       "received": "2026-12-11T09:05:00+05:30",
       "thread": "SR-40087",
       "language": "english",
@@ -121,12 +162,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40087 shows a visit scheduled for 2026-12-12, 14:00-17:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40087 shows a visit scheduled for 2026-12-12, 14:00-17:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40087",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m06",
+      "sender": "",
       "received": "2026-12-11T09:20:00+05:30",
       "thread": "m06",
       "language": "english",
@@ -148,6 +190,7 @@
     },
     {
       "message_id": "m07",
+      "sender": "",
       "received": "2026-12-11T09:41:00+05:30",
       "thread": "SR-40112",
       "language": "english",
@@ -165,12 +208,13 @@
       "reason": "Grouped with the earlier message on this ticket; suppress duplicate send.",
       "send_action": "suppress_duplicate",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40112 shows a visit scheduled for 2026-12-11, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40112 shows a visit scheduled for 2026-12-11, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40112",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m08",
+      "sender": "",
       "received": "2026-12-11T10:02:00+05:30",
       "thread": "SR-40141",
       "language": "english",
@@ -196,6 +240,7 @@
     },
     {
       "message_id": "m09",
+      "sender": "",
       "received": "2026-12-11T10:18:00+05:30",
       "thread": "SR-40155",
       "language": "english",
@@ -213,12 +258,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40155 shows a visit scheduled for 2026-12-15, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40155 shows a visit scheduled for 2026-12-15, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40155",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m10",
+      "sender": "",
       "received": "2026-12-11T10:33:00+05:30",
       "thread": "SR-40102",
       "language": "english",
@@ -236,12 +282,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40102 shows the status ‘awaiting_part’. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40102 shows the status ‘awaiting_part’. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40102",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m11",
+      "sender": "",
       "received": "2026-12-11T10:59:00+05:30",
       "thread": "m11",
       "language": "english",
@@ -266,6 +313,7 @@
     },
     {
       "message_id": "m12",
+      "sender": "",
       "received": "2026-12-11T11:14:00+05:30",
       "thread": "SR-40099",
       "language": "english",
@@ -283,12 +331,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40099 shows a visit scheduled for 2026-12-12, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40099 shows a visit scheduled for 2026-12-12, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40099",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m13",
+      "sender": "",
       "received": "2026-12-11T11:40:00+05:30",
       "thread": "SR-40126",
       "language": "english",
@@ -306,12 +355,13 @@
       "reason": "Record found, but this request changes or creates a service action; agent approval required.",
       "send_action": "none",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40126 currently shows a visit scheduled for 2026-12-12, 14:00-17:00 (exported at 2026-12-11T07:00:00+05:30). Your cancellation has not been processed yet; our team will review the request and confirm the next step. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40126 currently shows a visit scheduled for 2026-12-12, 14:00-17:00 (exported at 2026-12-11T07:00:00+05:30). Your cancellation has not been processed yet; our team will review the request and confirm the next step. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40126",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m14",
+      "sender": "",
       "received": "2026-12-11T12:05:00+05:30",
       "thread": "SR-4011",
       "language": "english",
@@ -330,12 +380,13 @@
       "reason": "Ticket number is incomplete and could refer to more than one record; ask the customer to confirm it.",
       "send_action": "none",
       "validation": "passed",
-      "reply_text": "Hello, we could not match the ticket reference in your message to one service record. Could you confirm the complete service request number so our team can check the right case? Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, we could not match the ticket reference in your message to one service record. Please reply to this email with the complete service request number so our team can check the right case. Regards, Kelvin Home Appliances Support.",
       "source_ticket": null,
       "ticket_export_time": null
     },
     {
       "message_id": "m15",
+      "sender": "",
       "received": "2026-12-11T12:22:00+05:30",
       "thread": "SR-40112",
       "language": "english",
@@ -353,12 +404,13 @@
       "reason": "Grouped with the earlier message on this ticket; suppress duplicate send.",
       "send_action": "suppress_duplicate",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40112 shows a visit scheduled for 2026-12-11, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40112 shows a visit scheduled for 2026-12-11, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40112",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m16",
+      "sender": "",
       "received": "2026-12-11T12:48:00+05:30",
       "thread": "m16",
       "language": "english",
@@ -380,6 +432,7 @@
     },
     {
       "message_id": "m17",
+      "sender": "",
       "received": "2026-12-11T13:10:00+05:30",
       "thread": "SR-40144",
       "language": "english",
@@ -397,12 +450,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40144 shows a visit scheduled for 2026-12-12, 14:00-17:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40144 shows a visit scheduled for 2026-12-12, 14:00-17:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40144",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m18",
+      "sender": "",
       "received": "2026-12-11T13:36:00+05:30",
       "thread": "m18",
       "language": "english",
@@ -428,6 +482,7 @@
     },
     {
       "message_id": "m19",
+      "sender": "",
       "received": "2026-12-11T14:02:00+05:30",
       "thread": "SR-40118",
       "language": "english",
@@ -445,12 +500,13 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40118 shows a visit scheduled for 2026-12-13, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40118 shows a visit scheduled for 2026-12-13, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40118",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m20",
+      "sender": "",
       "received": "2026-12-11T14:25:00+05:30",
       "thread": "SR-40093",
       "language": "english",
@@ -474,6 +530,7 @@
     },
     {
       "message_id": "m21",
+      "sender": "",
       "received": "2026-12-11T15:01:00+05:30",
       "thread": "SR-40160",
       "language": "english",
@@ -495,6 +552,7 @@
     },
     {
       "message_id": "m22",
+      "sender": "",
       "received": "2026-12-11T15:30:00+05:30",
       "thread": "SR-40099",
       "language": "english",
@@ -512,12 +570,13 @@
       "reason": "Grouped with the earlier message on this ticket; suppress duplicate send.",
       "send_action": "suppress_duplicate",
       "validation": "passed",
-      "reply_text": "Hello, the record for SR-40099 shows a visit scheduled for 2026-12-12, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, the record for SR-40099 shows a visit scheduled for 2026-12-12, 10:00-13:00. This record was exported at 2026-12-11T07:00:00+05:30. Our field service team can confirm the latest update. Reply to this email if you need any further help. Regards, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40099",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     },
     {
       "message_id": "m23",
+      "sender": "",
       "received": "2026-12-11T16:12:00+05:30",
       "thread": "m23",
       "language": "english",
@@ -535,12 +594,13 @@
       "reason": "New installation booking needs an agent to confirm the required details and available appointment options.",
       "send_action": "none",
       "validation": "passed",
-      "reply_text": "Hello, thanks for contacting us about installation for your new geyser. An agent will review the request and confirm the details needed to arrange a visit. Regards, Kelvin Home Appliances Support.",
+      "reply_text": "Hello, thanks for contacting us about installation for your new geyser. An agent will review the request and confirm the details needed to arrange a visit. Reply to this email if you have preferred dates or details to share. Regards, Kelvin Home Appliances Support.",
       "source_ticket": null,
       "ticket_export_time": null
     },
     {
       "message_id": "m24",
+      "sender": "",
       "received": "2026-12-11T16:40:00+05:30",
       "thread": "SR-40133",
       "language": "hinglish",
@@ -558,7 +618,7 @@
       "reason": "Routine request answered from the matching ticket record.",
       "send_action": "send_once",
       "validation": "passed",
-      "reply_text": "Namaste, SR-40133 ke record mein visit 2026-12-14, 14:00-17:00 ke liye scheduled hai. Yeh record 2026-12-11T07:00:00+05:30 par export hua tha. Field service team latest update confirm karegi. Dhanyavaad, Kelvin Home Appliances Support.",
+      "reply_text": "Namaste, SR-40133 ke record mein visit 2026-12-14, 14:00-17:00 ke liye scheduled hai. Yeh record 2026-12-11T07:00:00+05:30 par export hua tha. Field service team latest update confirm karegi. Kisi aur help ke liye is email ka reply karein. Dhanyavaad, Kelvin Home Appliances Support.",
       "source_ticket": "SR-40133",
       "ticket_export_time": "2026-12-11T07:00:00+05:30"
     }

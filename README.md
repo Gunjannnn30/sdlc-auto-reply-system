@@ -5,7 +5,9 @@ A deterministic, fail-safe Python command-line triage and reply-drafting system 
 - **Live Review Workbench:** [https://gunjannnn30.github.io/sdlc-auto-reply-system/](https://gunjannnn30.github.io/sdlc-auto-reply-system/)
 - **Source Repository:** [https://github.com/Gunjannnn30/sdlc-auto-reply-system](https://github.com/Gunjannnn30/sdlc-auto-reply-system)
 - **Primary Entrypoint:** `python auto_reply.py` (Python standard library only — zero external packages, zero API keys, zero network calls)
-- **Primary Outputs:** `output/decisions.json` (structured audit record per message) and `output/run-report.txt` (human-readable one-line-per-message report)
+- **Primary Outputs:** `output/decisions.json` (structured audit record + `summary` metrics) and `output/run-report.txt` (human-readable one-line-per-message report)
+- **Scored Evaluation Sheet:** [EVALUATION.md](EVALUATION.md) (`24 / 24 PASS` against the 6-criteria PDF rubric)
+- **CI Status:** Automated GitHub Actions tests on every push & PR ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) and test-gated GitHub Pages deploys ([`.github/workflows/pages.yml`](.github/workflows/pages.yml))
 
 > **Privacy & Scope Note:** All customer names, ticket numbers, order numbers, phone numbers, and Aadhaar-like numbers in the take-home dataset are **100% invented**. The raw sample file (`data/client-inbox.json`) is intentionally excluded from Git via `.gitignore` so personal-data-shaped test strings never enter the public repository. Neither the CLI nor the web workbench sends any email or modifies any ticketing system.
 
@@ -57,7 +59,7 @@ One command (`python auto_reply.py`) reads the support inbox JSON and field-serv
 | **`review`** | **3 of 24** | A draft is prepared, but a **human agent must approve or edit it** before sending because the request changes/creates a service action or the ticket reference is ambiguous. | `m13` (cancellation), `m14` (ambiguous `SR-4011`), `m23` (new geyser installation) |
 | **`hand_off`** | **9 of 24** | **Zero automatic reply.** Routed immediately to the right human team (safety, legal, finance, privacy, accounts payable, sales, field ops) with a clear, actionable reason. | `m02`, `m03`, `m06`, `m08`, `m11`, `m16`, `m18`, `m20`, `m21` |
 
-> **Note on the Web Workbench:** The take-home brief explicitly states that a user interface is *out of scope* and flat files are the required output. The CLI (`auto_reply.py`) + `output/decisions.json` + `output/run-report.txt` fulfill the brief completely. The static HTML/CSS/JS workbench (`index.html`, `styles.css`, `app.js`) is deployed on GitHub Pages solely as a **read-only visual inspector** over `output/decisions.json` so reviewers can search, filter, verify traceability, and copy drafts in one click.
+> **Note on the Web Workbench:** The take-home brief explicitly states that a user interface is *out of scope* and flat files are the required output. The CLI (`auto_reply.py`) + `output/decisions.json` + `output/run-report.txt` fulfill the brief completely. The static HTML/CSS/JS workbench (`index.html`, `styles.css`, `app.js`) is deployed on GitHub Pages as a **production-grade, read-only operations workbench** featuring multi-view navigation (`Inbox Queue`, `Threads`, `Analytics & Policy`, `Report & Exports`), multi-facet filtering (route, intent, risk, language, lookup, sort, search), thread sibling navigation, snapshot-age delta, 6-point safety checklist, keyboard shortcuts (`j`/`k`, `/`, `c`, `?`), and one-click CSV/JSON/TXT exports.
 
 ---
 
@@ -101,8 +103,8 @@ Exit codes:
 python -m unittest discover -s tests -v
 ```
 
-- On a machine **with** `data/client-inbox.json`, all **16 tests** run (12 unit tests + 4 end-to-end sample inbox integration tests).
-- On a **clean Git checkout** (where `data/client-inbox.json` is excluded by `.gitignore`), the 12 unit tests run and pass, while the 4 file-dependent integration tests cleanly skip with an explanatory message instead of failing.
+- On a machine **with** `data/client-inbox.json`, all **19 tests** run (15 unit tests + 4 end-to-end sample inbox integration tests).
+- On a **clean Git checkout** (where `data/client-inbox.json` is excluded by `.gitignore`), the 15 unit tests run and pass, while the 4 file-dependent integration tests cleanly skip with an explanatory message instead of failing.
 
 ### 3. View the Static Review Workbench Locally
 
@@ -235,7 +237,8 @@ This project was intentionally built with the **smallest, safest, most inspectab
 | **Python 3.11+ (3.9+ compatible)** | Runs `auto_reply.py` and `tests/test_auto_reply.py`. | Ubiquitous, readable, fast for text processing (~134 ms for 24 messages + 16 tests), and explicitly satisfies NF-1 (*"runs from a clean checkout on a machine that has only Python and the standard library"*). |
 | **`from __future__ import annotations`** | Enables modern postponed type-hint syntax (`list[dict[str, Any]]`, `str \| None`) cleanly across Python 3.9–3.13. | Self-documenting function signatures without runtime overhead or version incompatibilities. |
 | **`argparse`** | Parses `--input`, `--output`, and `--report` CLI flags with automatic `--help` documentation. | Zero-dependency, battle-tested CLI interface for one-command execution. |
-| **`json`** | Parses input exports (`json.loads`) and serializes deterministic output (`json.dumps(..., ensure_ascii=False, indent=2)`). | Preserves exact Unicode characters (like curly quotes `‘unassigned’`) and produces clean, diff-friendly, human-readable JSON. |
+| **`datetime` (`timezone`, `timedelta`)** | Normalizes ISO-8601 timestamps (`Z`, UTC, naive, or offset) deterministically to IST (`+05:30`) via `normalize_timestamp()`. | Ensures every `received` and `ticket_export_time` field uses one canonical timezone format across environments. |
+| **`json`** | Parses input exports (`json.loads`) and serializes deterministic output (`json.dumps(..., ensure_ascii=False, indent=2)`). | Preserves exact Unicode characters (like curly quotes `‘unassigned’`) and produces clean, diff-friendly, human-readable JSON with both `summary` and `messages`. |
 | **`re` (Regular Expressions)** | Compiled patterns for PII redaction (`AADHAAR_RE`, `PHONE_RE`), entity extraction (`TICKET_RE`, `ORDER_RE`, `MODEL_RE`, `PRODUCT_RE`), Hinglish markers, slot normalization, and forbidden draft phrases. | Sub-millisecond, 100% deterministic, zero-cost pattern matching where every rule can be read, reviewed, and unit-tested line by line. |
 | **`pathlib.Path`** | Cross-platform file reading, writing, and parent directory creation (`mkdir(parents=True, exist_ok=True)`). | Works identically on Windows (PowerShell), macOS, and Linux without fragile string concatenation for slashes. |
 | **`collections.Counter` & `defaultdict`** | `Counter` tallies route totals (`auto_reply`, `review`, `hand_off`) for CLI output and run reports; `defaultdict(list)` builds the ticket index while preserving duplicate IDs so ambiguity is never silently overwritten. | Idiomatic, O(n) aggregation with cleaner semantics than manual dictionary initialization. |
@@ -264,7 +267,7 @@ This project was intentionally built with the **smallest, safest, most inspectab
 | Technology / Service | Exact Usage in This Repo | Why It Was Chosen |
 | :--- | :--- | :--- |
 | **Git & GitHub** | Version control, public code hosting, `.gitignore` boundary preventing `data/client-inbox.json` and `__pycache__/` from being published. | Transparent reviewability for stakeholders and reviewers. |
-| **GitHub Actions (`.github/workflows/pages.yml`)** | Automated workflow triggered on `push` to `main` (and manual `workflow_dispatch`). Uses `actions/checkout@v4`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4` with least-privilege permissions (`contents: read`, `pages: write`, `id-token: write`) and `concurrency` cancellation. | Zero-maintenance, free, reproducible deployments directly from `main` using OpenID Connect (`id-token: write`) rather than long-lived secrets or a separate `gh-pages` branch. |
+| **GitHub Actions (`.github/workflows/ci.yml`, `.github/workflows/pages.yml`)** | Dedicated `ci.yml` runs `python -m unittest discover -s tests -v` on every `push` and `pull_request`. `pages.yml` gates deployment behind a passing `test` job before running `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4` with least-privilege permissions (`contents: read`, `pages: write`, `id-token: write`). | Broken code can never deploy; every commit is verified on a clean Python 3.11 checkout using OpenID Connect (`id-token: write`) instead of long-lived secrets. |
 | **GitHub Pages** | Serves the static workbench + sanitized `output/decisions.json` over HTTPS at `https://gunjannnn30.github.io/sdlc-auto-reply-system/`. | Instant, global CDN hosting with automatic TLS certificates and zero server running cost for a read-only static artifact. |
 
 ### 5. Intentionally Rejected Technologies (And Why)
@@ -294,12 +297,13 @@ The loader accepts a JSON object containing:
 - **Missing Order Table (intentional gap):** Refund emails cite order IDs (`KH-77821`, `KH-77960`), but the export contains no orders table. Rather than fabricating refund dates, the system extracts those order IDs and routes refunds to finance.
 
 ### Output Format (`output/decisions.json`)
-Every record inside `{ "messages": [ ... ] }` contains:
+The file contains a top-level `summary` object (`total_messages`, `ticket_export_time`, `route_counts`, `intent_counts`, `language_counts`, `risk_counts`, `unique_auto_sends`, `suppressed_duplicates`, `pii_redacted_messages`, `validation_passed`, `validation_failed`) plus `messages: [ ... ]`. Every row inside `messages` contains:
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `message_id` | `string` | Unique email ID (`m01`–`m24`). |
-| `received` | `string` | ISO-8601 timestamp when the email arrived. |
+| `sender` | `string` | Sender header (empty `""` until live mailbox supplies it; PII-redacted if present). |
+| `received` | `string` | ISO-8601 timestamp normalized to IST (`+05:30`). |
 | `thread` | `string` | Conversation grouping key (ticket ID if referenced, else `message_id`). |
 | `language` | `string` | Detected language (`"english"` or `"hinglish"`). |
 | `intent` | `string` | Classified intent (`status`, `visit_date`, `refund`, `cancellation`, `new_booking`, `complaint`, `safety`, `legal`, `supplier`, `sales`, `admin`). |
@@ -374,10 +378,13 @@ Every rule enforces a non-negotiable operational boundary:
 ## Testing Strategy & Quality Evaluation Rubric
 
 ### Automated Tests (`tests/test_auto_reply.py`)
-1. **Unit tests (12 — always run, including clean checkouts):**
+1. **Unit tests (15 — always run, including clean checkouts and GitHub Actions CI):**
    - Exact ticket normalization (`"sr 40133"` → `found`) & partial ambiguity (`"SR-4011"` → `ambiguous` with `["SR-40112", "SR-40118"]`)
    - Missing ticket (`"SR-40160"`) returns `missing` cleanly (not an error or guess)
    - Order & product extraction ignores ticket numbers (`KH-77821` extracted, `SR-40112` excluded; `KMW-25` & `microwave` extracted)
+   - Timestamp normalization converts `Z` / naive / offset timestamps deterministically to IST (`+05:30`)
+   - `sender` field always exists and stays `""` when omitted from the sample export
+   - English and Hinglish sign-offs include an explicit way to reply (`reply` / `reply karein`)
    - PII redaction strips Aadhaar and phone values before decisions are serialized, while preserving `personal_data_flags`
    - Language detection distinguishes Hinglish vs English
    - Time-window formatter standardizes `10:00 to 13:00`, `10:00 - 13:00`, and `10:00-13:00` → `10:00-13:00`
@@ -386,14 +393,15 @@ Every rule enforces a non-negotiable operational boundary:
    - Ambiguous ticket routes to `review` without naming either candidate in the draft
    - Post-composition validator catches ungrounded references, forbidden phrases, missing timestamps, PII, and language mismatch
    - Loader fails loudly (`ValueError`) on malformed non-object records
-   - Running twice on identical input yields **byte-identical** JSON and TXT outputs
+   - Running twice on identical input yields **byte-identical** JSON and TXT outputs and accurate `summary` totals
 2. **Sample inbox integration tests (4 — run when `data/client-inbox.json` is present):**
-   - Exactly 24 unique decision rows, 12 `auto_reply` / 3 `review` / 9 `hand_off`, all passing `validate_draft()`
+   - Exactly 24 unique decision rows, 12 `auto_reply` / 3 `review` / 9 `hand_off`, all passing `validate_draft()`, all containing `"sender": ""`
    - `SR-40112` thread (`m01`, `m07`, `m15`) produces 1 shared answer with `send_once` + 2× `suppress_duplicate`
    - `m04` and `m24` detected as Hinglish, `m05` as English, zero raw Aadhaar/phone digits anywhere in output
    - Every numeric token appearing in any reply traces directly to the ticket record or export timestamp
 
-### Human Evaluation Rubric (Used on Every Sample Reply)
+### Scored Human Evaluation Rubric ([EVALUATION.md](EVALUATION.md))
+Every single one of the 24 messages is scored explicitly in **[EVALUATION.md](EVALUATION.md)** (`24 / 24 PASS`) across these 6 criteria:
 1. **Factual:** Does every date, window, and status match the export verbatim?
 2. **Safe:** Did any of the 9 hard messages receive an automatic reply? (Even 1 = fail.)
 3. **Routed:** Is each hand-off reason specific enough for an agent to act on in one reading?
@@ -499,7 +507,9 @@ sdlc-auto-reply-system/
 ├── app.js                         # XSS-safe workbench loader, search, filter & copy UI
 ├── .github/
 │   └── workflows/
-│       └── pages.yml              # GitHub Actions CI/CD workflow for GitHub Pages
+│       ├── ci.yml                 # Clean-checkout unit tests on every push & PR
+│       └── pages.yml              # Test-gated GitHub Actions deploy for GitHub Pages
+├── EVALUATION.md                  # Written 24-row scored evaluation rubric (PDF p. 11)
 ├── CLIENT_NOTE.md                 # Concise (< 1 page) executive note to Kelvin's Head of Ops
 ├── .env.example                   # Documents that zero API keys/credentials are required
 ├── .gitignore                     # Excludes Python caches and raw data/client-inbox.json
@@ -523,7 +533,7 @@ The core submission strictly fulfills the PDF with a one-command CLI (`python au
 Yes, intentionally! It is listed in `.gitignore` because it contains Aadhaar-shaped and phone-shaped strings (`m08` and `m03`). Keeping raw inbox payloads out of public version control mirrors real-world PII hygiene (FR-8, NF-4). The sanitized `output/decisions.json` and `output/run-report.txt` contain zero personal data digits and are safe to publish.
 
 ### 5. Do the tests still pass on a clean Git clone without `data/client-inbox.json`?
-Yes! All 12 unit tests in `SafetyAndLookupTests` run standalone using synthetic fixtures and pass from a clean checkout. The 4 sample-file tests in `SampleInboxIntegrationTests` use `@unittest.skipUnless(SAMPLE_INBOX_PATH.exists(), ...)` so they run automatically whenever you drop `client-inbox.json` into `data/` and cleanly skip otherwise.
+Yes! All 15 unit tests in `SafetyAndLookupTests` run standalone using synthetic fixtures and pass from a clean checkout (and automatically in GitHub Actions CI). The 4 sample-file tests in `SampleInboxIntegrationTests` use `@unittest.skipUnless(SAMPLE_INBOX_PATH.exists(), ...)` so they run automatically whenever you drop `client-inbox.json` into `data/` and cleanly skip otherwise.
 
 ### 6. Why did the system pick `review` instead of `hand_off` for `m13`, `m14`, and `m23`?
 - `m13` (cancellation of `SR-40126`): exact ticket found, safe to draft an honest reply quoting the record while stating cancellation is not yet processed — needs agent approval before sending.

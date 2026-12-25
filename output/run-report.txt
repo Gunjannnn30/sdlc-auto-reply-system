@@ -1,6 +1,8 @@
 KELVIN HOME APPLIANCES | INBOX RUN REPORT
 Messages: 24
 Ticket export: 2026-12-11T07:00:00+05:30
+Unique auto-sends: 9 (suppressed duplicates: 3)
+PII redacted messages: 2
 
 ID | INTENT | RISK | DECISION | REASON
 m01 | visit_date | low | auto_reply | Routine request answered from the matching ticket record.
